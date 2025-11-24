@@ -1,0 +1,51 @@
+# Ignore large binary files
+*.png
+*.jpg
+*.jpeg
+*.pdf
+!data/pdf/*.pdf
+!docs/*.pdf
+
+# Ignore results and output directories
+results/
+output/
+pid_pipeline/
+
+# Ignore cache and temporary files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Ignore virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# Ignore IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ignore large JSON result files
+*.json
+!config/*.json
+!package.json
+!requirements.txt
+
+# Ignore logs
+*.log
+logs/
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Project specific
+results/
+output/
+pid_pipeline/
+*.png
+*.jpg
+*.jpeg
+*.pdf
+!data/pdf/*.pdf
+!docs/*.pdf
+
+# JSON results
+*.json
+!config/*.json
+!package.json
+!requirements.txt
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# OS
+Thumbs.db
+desktop.ini

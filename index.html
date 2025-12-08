@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&ID 识图 Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            margin: 20px 0;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f4ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8edff;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .image-container {
+            position: relative;
+            margin: 20px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+        
+        .image-wrapper {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+        }
+        
+        .image-wrapper img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .entity-box {
+            position: absolute;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .entity-box:hover {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+        
+        .entity-box.instrument {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+        
+        .entity-box.pipeline {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+        
+        .entity-box.valve {
+            border-color: #ffe66d;
+            background: rgba(255, 230, 109, 0.1);
+        }
+        
+        .entity-box.other {
+            border-color: #95e1d3;
+            background: rgba(149, 225, 211, 0.1);
+        }
+        
+        .entity-label {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 2px 6px;
+            font-size: 12px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            gap: 10px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status.success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .status.loading {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .results-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        
+        .results-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 P&ID 识图 Agent</h1>
+            <p>智能识别管道和仪表图中的实体</p>
+        </div>
+        
+        <div class="content">
+            <div class="upload-section">
+                <h2>上传PDF文件</h2>
+                <div class="upload-area" id="uploadArea">
+                    <p style="font-size: 1.2em; margin-bottom: 10px;">📄 拖拽PDF文件到这里或点击选择</p>
+                    <p style="color: #666;">支持 .pdf 格式</p>
+                </div>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf">
+                <div id="uploadStatus" class="status hidden"></div>
+            </div>
+            
+            <div id="imageSection" class="hidden">
+                <div class="image-container">
+                    <div class="image-wrapper" id="imageWrapper"></div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" id="processBtn">🔧 传统流程处理 (Vision+OCR+Topology+Fusion)</button>
+                    <button class="btn btn-success" id="processLLMBtn">🤖 LLM Agent 处理</button>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="multimodalCheck" checked>
+                        <label for="multimodalCheck">使用多模态 (CV+OCR+LLM)</label>
+                    </div>
+                </div>
+                
+                <div id="processStatus" class="status hidden"></div>
+            </div>
+            
+            <div id="resultsSection" class="results-section hidden">
+                <h2>识别结果</h2>
+                <div id="resultsContent"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentTaskId = null;
+        let currentImageUrl = null;
+        let currentImageWidth = 0;
+        let currentImageHeight = 0;
+        let cropArea = null;
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const imageSection = document.getElementById('imageSection');
+        const imageWrapper = document.getElementById('imageWrapper');
+        const processBtn = document.getElementById('processBtn');
+        const processLLMBtn = document.getElementById('processLLMBtn');
+        const processStatus = document.getElementById('processStatus');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsContent = document.getElementById('resultsContent');
+        const multimodalCheck = document.getElementById('multimodalCheck');
+        
+        // 文件上传
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                showStatus(uploadStatus, 'error', '请上传PDF文件');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            showStatus(uploadStatus, 'loading', '正在上传文件...');
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showStatus(uploadStatus, 'error', '上传失败: ' + data.error);
+                } else {
+                    currentTaskId = data.task_id;
+                    currentImageUrl = data.image_url;
+                    currentImageWidth = data.image_width;
+                    currentImageHeight = data.image_height;
+                    
+                    showStatus(uploadStatus, 'success', '上传成功！');
+                    displayImage(data.image_url);
+                    imageSection.classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                showStatus(uploadStatus, 'error', '上传失败: ' + error.message);
+            });
+        }
+        
+        function displayImage(imageUrl) {
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.onload = () => {
+                imageWrapper.innerHTML = '';
+                imageWrapper.appendChild(img);
+            };
+        }
+        
+        function showStatus(element, type, message) {
+            element.className = `status ${type}`;
+            element.textContent = message;
+            element.classList.remove('hidden');
+        }
+        
+        // 传统流程处理
+        processBtn.addEventListener('click', () => {
+            if (!currentTaskId) {
+                showStatus(processStatus, 'error', '请先上传文件');
+                return;
+            }
+            
+            showStatus(processStatus, 'loading', '正在处理...');
+            
+            fetch('/process', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    task_id: currentTaskId,
+                    crop: cropArea
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showStatus(processStatus, 'error', '处理失败: ' + data.error);
+                } else {
+                    showStatus(processStatus, 'success', '处理完成！');
+                    displayResults(data);
+                }
+            })
+            .catch(error => {
+                showStatus(processStatus, 'error', '处理失败: ' + error.message);
+            });
+        });
+        
+        // LLM Agent处理
+        processLLMBtn.addEventListener('click', () => {
+            if (!currentTaskId) {
+                showStatus(processStatus, 'error', '请先上传文件');
+                return;
+            }
+            
+            const useMultimodal = multimodalCheck.checked;
+            showStatus(processStatus, 'loading', `正在使用${useMultimodal ? '多模态' : '纯LLM'}模式处理...`);
+            
+            fetch('/process_llm_agent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    task_id: currentTaskId,
+                    crop: cropArea,
+                    use_multimodal: useMultimodal
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showStatus(processStatus, 'error', '处理失败: ' + data.error);
+                } else {
+                    showStatus(processStatus, 'success', `处理完成！(模式: ${data.mode || 'unknown'})`);
+                    displayResults(data);
+                }
+            })
+            .catch(error => {
+                showStatus(processStatus, 'error', '处理失败: ' + error.message);
+            });
+        });
+        
+        function displayResults(data) {
+            // 更新图像
+            if (data.image_url) {
+                displayImage(data.image_url);
+            }
+            
+            // 显示实体框
+            if (data.entities && data.entities.length > 0) {
+                drawEntities(data.entities);
+            }
+            
+            // 显示结果表格
+            if (data.entities && data.entities.length > 0) {
+                let tableHTML = '<table class="results-table"><thead><tr><th>ID</th><th>名称</th><th>类型</th><th>位置</th><th>描述</th></tr></thead><tbody>';
+                data.entities.forEach(entity => {
+                    tableHTML += `<tr>
+                        <td>${entity.id}</td>
+                        <td>${entity.name}</td>
+                        <td>${entity.type}</td>
+                        <td>(${entity.pos.left.toFixed(1)}%, ${entity.pos.top.toFixed(1)}%)</td>
+                        <td>${entity.description}</td>
+                    </tr>`;
+                });
+                tableHTML += '</tbody></table>';
+                resultsContent.innerHTML = tableHTML;
+                resultsSection.classList.remove('hidden');
+            } else {
+                resultsContent.innerHTML = '<p>未检测到实体</p>';
+                resultsSection.classList.remove('hidden');
+            }
+            
+            // 添加JSON下载链接
+            if (data.raw_json_url) {
+                resultsContent.innerHTML += `<p style="margin-top: 20px;"><a href="${data.raw_json_url}" target="_blank">📄 查看完整JSON结果</a></p>`;
+            }
+        }
+        
+        function drawEntities(entities) {
+            const img = imageWrapper.querySelector('img');
+            if (!img) return;
+            
+            // 清除之前的框
+            const existingBoxes = imageWrapper.querySelectorAll('.entity-box');
+            existingBoxes.forEach(box => box.remove());
+            
+            // 获取图像实际显示尺寸
+            const imgRect = img.getBoundingClientRect();
+            const scaleX = imgRect.width / currentImageWidth;
+            const scaleY = imgRect.height / currentImageHeight;
+            
+            entities.forEach(entity => {
+                const box = document.createElement('div');
+                box.className = `entity-box ${entity.type.toLowerCase()}`;
+                
+                const pos = entity.pos;
+                box.style.left = `${pos.left * scaleX}%`;
+                box.style.top = `${pos.top * scaleY}%`;
+                box.style.width = `${pos.width * scaleX}%`;
+                box.style.height = `${pos.height * scaleY}%`;
+                
+                const label = document.createElement('div');
+                label.className = 'entity-label';
+                label.textContent = `${entity.type}: ${entity.name}`;
+                box.appendChild(label);
+                
+                box.title = entity.description;
+                
+                imageWrapper.appendChild(box);
+            });
+        }
+    </script>
+</body>
+</html>

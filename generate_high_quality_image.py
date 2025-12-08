@@ -263,5 +263,41 @@ def main():
     print(f"  • 运行 python high_quality_extractor.py 进行高质量提取")
     print(f"  • 对比不同分辨率的效果")
 
+def crop_image_by_coordinates(image_path: str, x: int, y: int, width: int, height: int):
+    """
+    根据坐标裁剪图像
+    
+    Args:
+        image_path: 图像路径
+        x: 左上角x坐标
+        y: 左上角y坐标
+        width: 宽度
+        height: 高度
+    """
+    import cv2
+    import numpy as np
+    
+    # 读取图像
+    img = cv2.imread(image_path)
+    if img is None:
+        from PIL import Image
+        pil_img = Image.open(image_path)
+        img = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+    
+    h, w = img.shape[:2]
+    
+    # 确保坐标在图像范围内
+    x = max(0, min(x, w))
+    y = max(0, min(y, h))
+    width = min(width, w - x)
+    height = min(height, h - y)
+    
+    # 裁剪图像
+    cropped = img[y:y+height, x:x+width]
+    
+    # 保存裁剪后的图像
+    cv2.imwrite(image_path, cropped)
+    print(f"✅ 图像已裁剪: ({x}, {y}) -> ({x+width}, {y+height})")
+
 if __name__ == "__main__":
     main()

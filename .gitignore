@@ -1,19 +1,39 @@
 # Python
 __pycache__/
 *.py[cod]
-*.class
+*$py.class
 *.so
 .Python
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Virtual Environment
-venv/
 env/
+venv/
 ENV/
-.venv
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Flask
+instance/
+.webassets-cache
+
+# 上传和结果文件
+uploads/
+results/
+*.pdf
+*.png
+*.jpg
+*.jpeg
 
 # IDE
 .vscode/
@@ -21,34 +41,20 @@ ENV/
 *.swp
 *.swo
 *~
-.DS_Store
-
-# Project specific
-results/
-output/
-pid_pipeline/
-*.png
-*.jpg
-*.jpeg
-*.pdf
-!data/pdf/*.pdf
-!docs/*.pdf
-
-# JSON results
-*.json
-!config/*.json
-!package.json
-!requirements.txt
-
-# Logs
-*.log
-logs/
-
-# Temporary files
-*.tmp
-*.temp
-.cache/
 
 # OS
+.DS_Store
 Thumbs.db
-desktop.ini
+
+# 日志
+*.log
+
+# 模型文件
+*.pt
+*.pth
+*.onnx
+
+# 临时文件
+*.tmp
+tmp/
+temp/

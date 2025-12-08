@@ -76,6 +76,33 @@ def generate_high_quality_pdf_image(pdf_path: str, output_path: str = "high_qual
         print(f"❌ 生成图像时出错: {e}")
         raise
 
+def crop_image_by_coordinates(image_path: str, x: int, y: int, width: int, height: int, output_path: str = None):
+    """
+    按坐标裁剪图像
+    
+    Args:
+        image_path: 图像路径
+        x: 左上角x坐标
+        y: 左上角y坐标
+        width: 宽度
+        height: 高度
+        output_path: 输出路径（如果为None，则覆盖原图）
+    """
+    if output_path is None:
+        output_path = image_path
+    
+    # 使用 PIL 打开图像
+    img = Image.open(image_path)
+    
+    # 裁剪图像
+    cropped = img.crop((x, y, x + width, y + height))
+    
+    # 保存
+    cropped.save(output_path)
+    print(f"✂️ 图像已裁剪: {output_path}")
+    
+    return output_path
+
 def verify_image_quality(image_path: str):
     """
     验证图像质量

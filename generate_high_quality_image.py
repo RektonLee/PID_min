@@ -76,6 +76,38 @@ def generate_high_quality_pdf_image(pdf_path: str, output_path: str = "high_qual
         print(f"❌ 生成图像时出错: {e}")
         raise
 
+def crop_image_by_coordinates(image_path: str, x: int, y: int, width: int, height: int):
+    """
+    根据坐标裁剪图像
+    
+    Args:
+        image_path: 图像路径
+        x: 左上角x坐标
+        y: 左上角y坐标
+        width: 裁剪宽度
+        height: 裁剪高度
+    """
+    # 读取图像
+    img = cv2.imread(image_path)
+    if img is None:
+        # 尝试用numpy读取（支持中文路径）
+        img = cv2.imdecode(np.fromfile(image_path, dtype=np.uint8), cv2.IMREAD_COLOR)
+    
+    if img is None:
+        raise ValueError(f"无法读取图像: {image_path}")
+    
+    # 裁剪
+    h, w = img.shape[:2]
+    x2 = min(x + width, w)
+    y2 = min(y + height, h)
+    x = max(0, x)
+    y = max(0, y)
+    
+    cropped = img[y:y2, x:x2]
+    
+    # 保存裁剪后的图像（覆盖原文件）
+    cv2.imencode('.png', cropped)[1].tofile(image_path)
+
 def verify_image_quality(image_path: str):
     """
     验证图像质量
